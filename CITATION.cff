@@ -6,7 +6,7 @@ abstract: "Standalone Lean 4.36.0 formalization (no Mathlib) and standard-librar
 authors:
   - family-names: Dayawansa
     given-names: Kanishka
-    email: kdayawansa99@gmail.com
+    email: kanishka.dayawansa@gmail.com
     affiliation: "Independent Researcher, Melbourne, Australia"
     orcid: "https://orcid.org/0009-0002-4546-0564"
 repository-code: "https://github.com/KDayawansa/hec-facet-family"
@@ -18,7 +18,7 @@ preferred-citation:
   authors:
     - family-names: Dayawansa
       given-names: Kanishka
-      email: kdayawansa99@gmail.com
+      email: kanishka.dayawansa@gmail.com
       affiliation: "Independent Researcher, Melbourne, Australia"
       orcid: "https://orcid.org/0009-0002-4546-0564"
   year: 2026
