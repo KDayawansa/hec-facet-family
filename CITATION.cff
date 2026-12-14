@@ -1,0 +1,24 @@
+cff-version: 1.2.0
+message: "If you use this software or data, please cite the accompanying preprint and this repository."
+type: software
+title: "An infinite family of superbalanced facets of the holographic entropy cone for every N >= 6"
+abstract: "Standalone Lean 4.36.0 formalization (no Mathlib) and standard-library Python exact-arithmetic checks accompanying the preprint."
+authors:
+  - family-names: Dayawansa
+    given-names: Kanishka
+    email: kdayawansa99@gmail.com
+    affiliation: "Independent Researcher, Melbourne, Australia"
+    orcid: "https://orcid.org/0009-0002-4546-0564"
+repository-code: "https://github.com/KDayawansa/hec-facet-family"
+license: MIT
+date-released: "2026-12-14"
+preferred-citation:
+  type: article
+  title: "An infinite family of superbalanced facets of the holographic entropy cone for every N >= 6"
+  authors:
+    - family-names: Dayawansa
+      given-names: Kanishka
+      email: kdayawansa99@gmail.com
+      affiliation: "Independent Researcher, Melbourne, Australia"
+      orcid: "https://orcid.org/0009-0002-4546-0564"
+  year: 2026

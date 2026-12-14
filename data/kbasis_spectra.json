@@ -1,0 +1,263 @@
+{
+  "description": "K-basis pairings kappa_M = <F_{6+k}, K(M)> for k = 0..5, computed in integer arithmetic. sector_value_histograms[K2p] maps each pairing value to the number of even subsets M of [N+1] with |M| = 2p.",
+  "instances": {
+    "k0_n6": {
+      "N": 6,
+      "k": 0,
+      "entropy_space_dim": 63,
+      "k_basis_total_vectors": 63,
+      "k_basis_saturating_count": 37,
+      "k_basis_nonsaturating_count": 26,
+      "k2_nonsaturating_count": 0,
+      "k4_total": 35,
+      "k4_saturating": 15,
+      "k4_nonsaturating": 20,
+      "sector_value_histograms": {
+        "K2": {
+          "0": 21
+        },
+        "K4": {
+          "0": 15,
+          "2": 13,
+          "4": 6,
+          "6": 1
+        },
+        "K6": {
+          "0": 1,
+          "12": 2,
+          "4": 1,
+          "6": 2,
+          "8": 1
+        }
+      }
+    },
+    "k1_n7": {
+      "N": 7,
+      "k": 1,
+      "entropy_space_dim": 127,
+      "k_basis_total_vectors": 127,
+      "k_basis_saturating_count": 68,
+      "k_basis_nonsaturating_count": 59,
+      "k2_nonsaturating_count": 0,
+      "k4_total": 70,
+      "k4_saturating": 37,
+      "k4_nonsaturating": 33,
+      "sector_value_histograms": {
+        "K2": {
+          "0": 28
+        },
+        "K4": {
+          "0": 37,
+          "2": 23,
+          "4": 8,
+          "6": 2
+        },
+        "K6": {
+          "0": 3,
+          "10": 1,
+          "12": 2,
+          "2": 8,
+          "4": 7,
+          "6": 4,
+          "8": 3
+        },
+        "K8": {
+          "6": 1
+        }
+      }
+    },
+    "k2_n8": {
+      "N": 8,
+      "k": 2,
+      "entropy_space_dim": 255,
+      "k_basis_total_vectors": 255,
+      "k_basis_saturating_count": 131,
+      "k_basis_nonsaturating_count": 124,
+      "k2_nonsaturating_count": 0,
+      "k4_total": 126,
+      "k4_saturating": 76,
+      "k4_nonsaturating": 50,
+      "sector_value_histograms": {
+        "K2": {
+          "0": 36
+        },
+        "K4": {
+          "0": 76,
+          "2": 32,
+          "4": 14,
+          "6": 4
+        },
+        "K6": {
+          "0": 18,
+          "10": 1,
+          "12": 5,
+          "2": 20,
+          "4": 19,
+          "6": 15,
+          "8": 6
+        },
+        "K8": {
+          "0": 1,
+          "12": 1,
+          "14": 2,
+          "4": 1,
+          "6": 2,
+          "8": 2
+        }
+      }
+    },
+    "k3_n9": {
+      "N": 9,
+      "k": 3,
+      "entropy_space_dim": 511,
+      "k_basis_total_vectors": 511,
+      "k_basis_saturating_count": 251,
+      "k_basis_nonsaturating_count": 260,
+      "k2_nonsaturating_count": 0,
+      "k4_total": 210,
+      "k4_saturating": 139,
+      "k4_nonsaturating": 71,
+      "sector_value_histograms": {
+        "K10": {
+          "8": 1
+        },
+        "K2": {
+          "0": 45
+        },
+        "K4": {
+          "0": 139,
+          "2": 48,
+          "4": 17,
+          "6": 6
+        },
+        "K6": {
+          "0": 64,
+          "10": 3,
+          "12": 5,
+          "2": 58,
+          "4": 44,
+          "6": 26,
+          "8": 10
+        },
+        "K8": {
+          "0": 3,
+          "10": 2,
+          "12": 3,
+          "14": 2,
+          "2": 10,
+          "4": 9,
+          "6": 10,
+          "8": 6
+        }
+      }
+    },
+    "k4_n10": {
+      "N": 10,
+      "k": 4,
+      "entropy_space_dim": 1023,
+      "k_basis_total_vectors": 1023,
+      "k_basis_saturating_count": 505,
+      "k_basis_nonsaturating_count": 518,
+      "k2_nonsaturating_count": 0,
+      "k4_total": 330,
+      "k4_saturating": 235,
+      "k4_nonsaturating": 95,
+      "sector_value_histograms": {
+        "K10": {
+          "0": 1,
+          "10": 1,
+          "12": 1,
+          "14": 1,
+          "16": 2,
+          "4": 1,
+          "6": 2,
+          "8": 2
+        },
+        "K2": {
+          "0": 55
+        },
+        "K4": {
+          "0": 235,
+          "2": 61,
+          "4": 25,
+          "6": 9
+        },
+        "K6": {
+          "0": 187,
+          "10": 3,
+          "12": 9,
+          "2": 105,
+          "4": 85,
+          "6": 57,
+          "8": 16
+        },
+        "K8": {
+          "0": 27,
+          "10": 3,
+          "12": 8,
+          "14": 9,
+          "2": 34,
+          "4": 32,
+          "6": 32,
+          "8": 20
+        }
+      }
+    },
+    "k5_n11": {
+      "N": 11,
+      "k": 5,
+      "entropy_space_dim": 2047,
+      "k_basis_total_vectors": 2047,
+      "k_basis_saturating_count": 987,
+      "k_basis_nonsaturating_count": 1060,
+      "k2_nonsaturating_count": 0,
+      "k4_total": 495,
+      "k4_saturating": 370,
+      "k4_nonsaturating": 125,
+      "sector_value_histograms": {
+        "K10": {
+          "0": 3,
+          "10": 4,
+          "12": 5,
+          "14": 3,
+          "16": 2,
+          "2": 12,
+          "4": 10,
+          "6": 12,
+          "8": 15
+        },
+        "K12": {
+          "10": 1
+        },
+        "K2": {
+          "0": 66
+        },
+        "K4": {
+          "0": 370,
+          "2": 84,
+          "4": 29,
+          "6": 12
+        },
+        "K6": {
+          "0": 435,
+          "10": 6,
+          "12": 9,
+          "2": 214,
+          "4": 151,
+          "6": 87,
+          "8": 22
+        },
+        "K8": {
+          "0": 113,
+          "10": 12,
+          "12": 15,
+          "14": 9,
+          "2": 122,
+          "4": 102,
+          "6": 82,
+          "8": 40
+        }
+      }
+    }
+  }
+}

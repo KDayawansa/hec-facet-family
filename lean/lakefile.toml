@@ -1,0 +1,6 @@
+name = "HECFacets"
+version = "0.1.0"
+defaultTargets = ["HECFacets"]
+
+[[lean_lib]]
+name = "HECFacets"

@@ -1,0 +1,42 @@
+name: CI
+
+on:
+  push:
+    branches: [main]
+  pull_request:
+    branches: [main]
+
+jobs:
+  verify:
+    runs-on: ubuntu-latest
+    steps:
+      - uses: actions/checkout@v4
+
+      - name: Install elan and Lean toolchain
+        run: |
+          TOOLCHAIN=$(cat lean/lean-toolchain)
+          curl -sSf https://elan.lean-lang.org/elan-init.sh | sh -s -- -y --default-toolchain "$TOOLCHAIN"
+          echo "$HOME/.elan/bin" >> "$GITHUB_PATH"
+
+      - name: Clean Lean build
+        working-directory: lean
+        run: |
+          lake clean
+          lake build
+
+      - name: Check Lean axioms
+        working-directory: lean
+        run: |
+          ACTUAL=$(lake env lean AxiomCheck.lean)
+          printf '%s\n' "$ACTUAL"
+          EXPECTED=$(cat <<'EOF'
+          'HECFacets.family_is_facet' depends on axioms: [propext, Classical.choice, Quot.sound]
+          'HECFacets.transducer_soundness' depends on axioms: [propext, Classical.choice, Quot.sound]
+          'HECFacets.family_no_l1_split' depends on axioms: [propext, Classical.choice, Quot.sound]
+          'HECFacets.phiK23_not_weighted_hamming' depends on axioms: [propext, Quot.sound]
+          EOF
+          )
+          diff -u <(printf '%s\n' "$EXPECTED") <(printf '%s\n' "$ACTUAL")
+
+      - name: Check data files
+        run: python3 scripts/check_data.py

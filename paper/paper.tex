@@ -1,0 +1,529 @@
+\documentclass[11pt,a4paper]{article}
+\usepackage[T1]{fontenc}
+\usepackage{lmodern}
+\usepackage[hmargin=2.5cm,vmargin=2.25cm]{geometry}
+\usepackage{amsmath,amssymb,amsthm}
+\usepackage{booktabs}
+\usepackage{array}
+\usepackage{xcolor}
+\definecolor{linkblue}{rgb}{0.10,0.15,0.50}
+\usepackage[numbers,sort&compress]{natbib}
+\usepackage[colorlinks=true,linkcolor=linkblue,citecolor=linkblue,urlcolor=linkblue]{hyperref}
+
+\newtheorem{theorem}{Theorem}[section]
+\newtheorem{proposition}[theorem]{Proposition}
+\newtheorem{lemma}[theorem]{Lemma}
+\newtheorem{corollary}[theorem]{Corollary}
+\theoremstyle{definition}
+\newtheorem{definition}[theorem]{Definition}
+\theoremstyle{remark}
+\newtheorem{remark}[theorem]{Remark}
+
+\newcommand{\F}{\mathcal{F}}
+\newcommand{\N}{\mathbb{N}}
+\newcommand{\Z}{\mathbb{Z}}
+\newcommand{\Q}{\mathbb{Q}}
+\newcommand{\T}{\mathsf{T}}
+\newcommand{\dH}{d_{\mathrm{H}}}
+\newcommand{\lean}[1]{\texttt{\begingroup\def\_{\textunderscore\allowbreak}#1\endgroup}}
+\setlength{\emergencystretch}{3em}
+\setlength{\textfloatsep}{12pt plus 2pt minus 2pt}
+\setlength{\floatsep}{10pt plus 2pt minus 2pt}
+\setlength{\intextsep}{10pt plus 2pt minus 2pt}
+\setlength{\abovecaptionskip}{4pt}
+\setlength{\belowcaptionskip}{0pt}
+\setlength{\bibsep}{1.5pt plus 1pt}
+\renewcommand{\bibfont}{\small}
+\AtBeginDocument{%
+  \setlength{\abovedisplayskip}{7pt plus 2pt minus 2pt}%
+  \setlength{\belowdisplayskip}{7pt plus 2pt minus 2pt}%
+}
+\newcommand{\Kt}{K_{2,3}}
+\newcommand{\Kf}{K_{2,4}}
+\newcommand{\HEC}{\mathrm{HEC}}
+\newcommand{\MET}{\mathrm{MET}}
+\newcommand{\CUT}{\mathrm{CUT}}
+
+\title{An infinite family of superbalanced facets of the\\ holographic entropy cone for every $N \ge 6$}
+\author{Kanishka Dayawansa\\
+\small Independent Researcher, Melbourne, Australia\\
+\small \texttt{kdayawansa99@gmail.com}}
+\date{}
+
+\begin{document}
+\maketitle
+
+\begin{abstract}
+We construct an explicit family of inequalities $\F_{6+k}$, $k = 0, 1, 2, \dots$, for the holographic entropy cone on $N = 6 + k$ parties, covering even and odd $N$; the previously known infinite families proved to be facets exist only for odd $N$. Each $\F_{6+k}$ is superbalanced. We prove in Lean~4 that $\F_{6+k}$ holds for min-cut entropies of every graph with non-negative rational weights and that it is a facet. The $N = 6$ member is not a non-negative combination of the $88{,}161$ six-party facets in the public catalogue (commit \texttt{f6be3d8}); we give a rational Farkas certificate. The proofs use contraction maps built from small cells chained through a state space with the graph metric of $\Kt$, which does not embed in $\ell_1$. When the state space embeds in $\ell_1$, a two-stage chain proves the sum of the inequalities of its stages, giving nothing new. We also give a tripartite form of $\F_{6+k}$ with $7 + \lfloor k/2 \rfloor$ terms, closed-form $K$-basis coefficients, and finite-$N$ checks of $\Kf$ and $\Kt$ families.
+\end{abstract}
+
+\section{Introduction}
+\label{sec:intro}
+
+For a holographic state, Ryu--Takayanagi entropies~\cite{Ryu:2006bv} of unions of $N$ boundary regions satisfy linear inequalities that do not hold for general quantum states. The tightest such inequalities are the facets of the holographic entropy cone $\HEC_N$~\cite{Bao:2015bfa}. Beyond monogamy of mutual information (MMI)~\cite{Hayden:2011ag}, all facets of $\HEC_5$ are known~\cite{HernandezCuenca:2019wgh}. For larger $N$, facets have been found by computer search~\cite{Hernandez-Cuenca:2023iqh,He:2026rdb,HECCatalogue:2026} and from structural characterizations~\cite{Grimaldi:2025jad,Grimaldi:2026lbq}. Two infinite families, the toric and $\mathbb{RP}^2$ families, were introduced and proved valid by Czech, Shuai, Wang and Zhang~\cite{Czech:2023xed} and proved to be facets by Czech, Liu and Yu~\cite{Czech:2024rco}; both exist only for odd $N$. Bao, Furuya and Naskar~\cite{Bao:2024vmy} gave a framework for generalizing toric inequalities and proved validity for some parameter ranges, without proving facetness. To our knowledge the toric and $\mathbb{RP}^2$ families remain the only infinite families proved to be facets; they are also the infinite families studied for typical states in~\cite{Grimaldi:2026qhv}.
+
+Superbalanced inequalities cancel all area-law ultraviolet divergences~\cite{He:2020xuo}, whereas Ju and Czech found $N = 7$ facets that are not superbalanced~\cite{Ju:2026lyu}. Czech and Shuai related the cone to a holographic renormalization-group principle comparing regions at different bulk depths~\cite{Czech:2026tgj}; see also~\cite{Bao:2026lgo}. Holographic inequalities pass majorization~\cite{Czech:2026zca}. Hern\'andez-Cuenca, Hubeny and Jia introduced the tripartite form (TF)~\cite{Hernandez-Cuenca:2023iqh}, and Hubeny and Liu conjectured that every superbalanced holographic entropy inequality admits a non-negative integer TF~\cite{Hubeny:2026vlk}. Contraction maps~\cite{Bao:2015bfa} remain the standard proof method, and their completeness was analysed in~\cite{Bao:2025sjn}.
+
+We build infinite families of facets using a transducer: a chain of small cells, where each cell reads a few input bits and the state left by the previous cell, writes a few output bits, and passes on a new state. When the state space embeds in $\ell_1$, the state defines auxiliary regions and the composed inequality splits into the sum of the inequalities of its stages. To obtain facets from chaining, the state space must have a metric that does not embed in $\ell_1$; the smallest such metric is the graph metric of $\Kt$ on five points.
+
+\paragraph{Main results.}
+We prove that any zero-fixing two-stage contraction composition through a weighted Hamming state space splits into a sum of two valid inequalities inheriting balance, whereas chaining contractive cells through a pseudometric state space yields a valid min-cut inequality on graphs with non-negative weights (Section~\ref{sec:transducers}). On $\Kt$ with a fixed six-party cap, this yields a superbalanced family $\F_{6+k}$ on $N = 6 + k$ parties for all $k \in \N$, proved in Lean~4 to be facets with primitive integer coefficient vectors, while a Farkas certificate separates $\F_6$ from all $88{,}161$ six-party orbits in~\cite{HECCatalogue:2026} (Section~\ref{sec:family}). We derive a tripartite form of $\F_{6+k}$ at the default purifier with $7 + \lfloor k/2 \rfloor$ terms and closed-form $K$-basis coefficients in $\{0,2,4,6\}$ on four-party stars (Sections~\ref{sec:family} and~\ref{sec:structure}). We also give computer checks of integer tripartite forms for $\F_6$--$\F_9$ (all purifiers), $G_1$ (all purifiers), and the $\Kf$ family (all purifiers at $N = 7$, default purifier at $N = 8, 9$), and of further facet chains on $\Kf$ and $\Kt$ for $N \le 9$ (Sections~\ref{sec:structure} and~\ref{sec:generality}).
+
+Table~\ref{tab:status} records the verification status of each claim. Formal proofs are checked in Lean~4 (v4.36.0)~\cite{deMoura:2021lean4} without Mathlib, \lean{sorry}, \lean{admit} or \lean{native\_decide}, using only the axioms \lean{propext}, \lean{Classical.choice} and \lean{Quot.sound}.
+
+\begin{table}[t]
+\centering\small
+\begin{tabular}{@{}p{0.22\textwidth}p{0.72\textwidth}@{}}
+\toprule
+Status & Claims \\
+\midrule
+Proved in Lean & $d_{\Kt}$ does not embed in $\ell_1$; two-stage weighted-Hamming compositions split into two valid inequalities inheriting balance; $\F_{6+k}$ admits no non-trivial such split; three hypothesis counterexamples; min-cut soundness of pseudometric state transducers on graphs with non-negative weights; validity, superbalance, primitivity, positivity on a four-arm star, hyperplane spanning by saturating weighted stars, and indecomposability of $\F_{6+k}$ for all $k \in \N$. \\
+Proved in the text & Tripartite form of $\F_{6+k}$ at purifier $O$ ($7 + \lfloor k/2 \rfloor$ terms); closed-form $K$-basis pairings $\kappa^{(k)}_M$; $k \ge 1$ initializer entanglement-wedge equality at saturation; odd-triangle constraint, change in $m_R - m_L$ per step, and wire-cancellation lemma. \\
+Computer check (finite $N$, released) & Contraction and generated $N = 5$--$7$ inequalities of the $\Kt + F_7$ transducer; contraction and generated $N = 6$--$9$ inequalities of the two $\Kf$ ladder transducers; agreement of $\F_{6+k}$ with its TF ($k \le 8$) and $K$-basis formula ($k \le 5$, $4{,}026$ vectors); integer TF and STF at every purifier for $\F_6$, $\F_7$, $G_1$ and at $O$ for $\Kf$ ($N = 7$); 62 saturating stars of rank 62 for $\F_6$; Farkas separation of $\F_6$ from $88{,}161$ orbits in~\cite{HECCatalogue:2026}. \\
+Computer check (finite $N$, unreleased) & All-purifier STF counts for $\F_8$, $\F_9$, non-default purifiers for $\Kf$ ($N = 7$), and default-purifier STF counts for $\Kf$ ($N = 8, 9$); graph census on 5 and 6 vertices; SAT/Z3 checks in Sections~\ref{sec:worked}, \ref{sec:generality}, and Appendix~\ref{app:details}; $k = 0$ cap wedge equalities and inclusion check; rational ranks and majorization for $\Kf$ and $\Kt + F_7$; cap tables, contraction maps, ranks, and majorization for $\Kt + G_3$ and $\Kt + F_4$. \\
+Open & Facetness of the $\Kf$ and multi-cap $\Kt$ families for all $k$; closed-form TF of $\F_{6+k}$ at arbitrary purifiers; large-width $K_{3,3}$ initializers; classification of finite non-$\ell_1$ state metrics; extension to the covariant (HRT) setting~\cite{Hubeny:2007xt}. \\
+\bottomrule
+\end{tabular}
+\caption{Verification status of the claims in this paper.}
+\label{tab:status}
+\end{table}
+
+\paragraph{Conventions.} Parties are labelled $1,\dots,N$ and the purifier is $O = N+1$. For $X \subseteq [N+1]$ we use $S(X) = S([N+1]\setminus X)$, and we write unions by juxtaposition, e.g. $S(14B) = S(\{1,4\}\cup B)$. An inequality $Q = \sum_X Q_X S(X) \ge 0$ is balanced if every single-party entropy cancels ($\sum_{X \ni p} Q_X = 0$ for each $p \in [N+1]$), and superbalanced if, in addition, its pairing with every two-party star vector $K(M)$, $|M| = 2$, vanishes~\cite{He:2019ttu,He:2020xuo}. For a weighted Boolean cube we write $d_\alpha(x,x') = \sum_i \alpha_i |x_i - x'_i|$ and $\dH = d_{(1,\dots,1)}$. We use
+\begin{equation}
+\begin{split}
+\T(X:Y:Z\,|\,W) := -I_3(X:Y:Z\,|\,W) ={}& S(XYW)+S(XZW)+S(YZW)+S(W)\\
+&-S(XW)-S(YW)-S(ZW)-S(XYZW).
+\end{split}
+\label{eq:T}
+\end{equation}
+
+\section{Composition through \texorpdfstring{$\ell_1$}{l1} interfaces and state transducers}
+\label{sec:transducers}
+
+\subsection{Contraction maps and the \texorpdfstring{$\Kt$}{K(2,3)} metric}
+Let $Q:\ \sum_{i=1}^{L} \alpha_i S(X_i) \ge \sum_{j=1}^{R} \beta_j S(Y_j)$ with positive integer weights. Each party $p \in [N+1]$ has an occurrence word $x^{(p)} \in \{0,1\}^L$ with $x^{(p)}_i = [p \in X_i]$, and similarly $y^{(p)} \in \{0,1\}^R$. The purifier has $x^{(O)} = 0$ and $y^{(O)} = 0$. If $f:\{0,1\}^L \to \{0,1\}^R$ satisfies $f(x^{(p)}) = y^{(p)}$ for all $p$ and $d_\beta(f(x),f(x')) \le d_\alpha(x,x')$ for all $x, x'$, then $Q$ holds for min-cut entropies on every graph with non-negative weights~\cite{Bao:2015bfa}. We take $\beta = (1,\dots,1)$ by repeating terms.
+
+Let $\Phi$ be the graph metric of $\Kt$ on the five states $\{0,1,2,3,4\}$ with bipartition $\{0,4\}\sqcup\{1,2,3\}$: $\Phi(s,s) = 0$, $\Phi = 1$ across the bipartition, and $\Phi = 2$ within a side. It is a standard fact that $\Phi$ does not embed in $\ell_1$~\cite{DezaLaurent:1997}: with $b = (-1,1,1,1,-1)$, every cut semimetric $d$ satisfies $\sum_{s<t} b_s b_t\, d(s,t) \le 0$, whereas $\sum_{s<t} b_s b_t\, \Phi(s,t) = 8 - 6 = 2 > 0$. Thus no weighted Hamming distance $d_w(\iota(s),\iota(t))$ on $\{0,1\}^K$ equals $c\,\Phi(s,t)$ for any $c > 0$. We also formalize this fact in Lean (Table~\ref{tab:spec}).
+
+\subsection{Two-stage composition through weighted Hamming interfaces}
+Consider two stages
+\begin{equation}
+f_1: \{0,1\}^{L_1} \to \{0,1\}^{K} \times \{0,1\}^{R_1}, \qquad f_2: \{0,1\}^{K} \times \{0,1\}^{L_2} \to \{0,1\}^{R_2},
+\end{equation}
+with non-negative integer weights $w_{L_1}, w_C, w_{R_1}, w_{L_2}, w_{R_2}$. They are zero-fixing if $f_1(0) = (0,0)$ and $f_2(0,0) = 0$. They are contractive if $d_{w_C}(c,c') + d_{w_{R_1}}(y,y') \le d_{w_{L_1}}(x,x')$ for $(c,y) = f_1(x)$ and $(c',y') = f_1(x')$, and $d_{w_{R_2}}(f_2(c,u), f_2(c',u')) \le d_{w_C}(c,c') + d_{w_{L_2}}(u,u')$. Fix purifier-free input regions $X^{(1)}_i$ and $X^{(2)}_i$, let $C_\kappa = \{p : f_1(x^{(p)})_\kappa = 1\}$ be the induced state regions, and define
+\begin{align}
+Q_1 &= \textstyle\sum_i w_{L_1,i} S(X^{(1)}_i) - \sum_\kappa w_{C,\kappa} S(C_\kappa) - \sum_j w_{R_1,j} S(Y^{(1)}_j), \\
+Q_2 &= \textstyle\sum_\kappa w_{C,\kappa} S(C_\kappa) + \sum_i w_{L_2,i} S(X^{(2)}_i) - \sum_j w_{R_2,j} S(Y^{(2)}_j),
+\end{align}
+so that $Q_{\mathrm{tot}} = Q_1 + Q_2$ is the inequality proved by the composed map.
+
+\begin{lemma}
+\label{lem:ff}
+For zero-fixing contractive stages $(f_1, f_2)$ linked through a weighted Hamming state space, $Q_{\mathrm{tot}} = Q_1 + Q_2$, and $Q_1$, $Q_2$ vanish on $\emptyset$. Both $Q_1 \ge 0$ and $Q_2 \ge 0$ hold for min-cut entropies on all graphs with non-negative weights in any ordered weight monoid. If $Q_{\mathrm{tot}}$ is balanced on every party, then $Q_1$ and $Q_2$ are balanced on every party.
+\end{lemma}
+
+\begin{proof}
+Validity of $Q_1$ follows from the contraction $f_1$ with output $(c,y)$, and validity of $Q_2$ follows from $f_2$ with input $(c,u)$. Comparing each party word with $0$ using zero-fixing and contractivity gives non-negative stage slacks $\Delta_1(p) \ge 0$ and $\Delta_2(p) \ge 0$ whose state weights cancel: $\Delta_{\mathrm{tot}}(p) = \Delta_1(p) + \Delta_2(p)$. Thus $\Delta_{\mathrm{tot}}(p) = 0$ forces $\Delta_1(p) = \Delta_2(p) = 0$.
+\end{proof}
+
+\begin{corollary}
+\label{cor:ffF}
+If a zero-fixing contractive two-stage weighted-Hamming composition with purifier-free schedules realizes $m\,\F_{6+k}$ ($m > 0$), then $Q_1 = \lambda_1 \F_{6+k}$ and $Q_2 = \lambda_2 \F_{6+k}$ with $\lambda_1,\lambda_2 \in \N$ and $\lambda_1 + \lambda_2 = m$.
+\end{corollary}
+
+Corollary~\ref{cor:ffF} follows from Lemma~\ref{lem:ff} and the indecomposability of $\F_{6+k}$ (Remark~\ref{rem:allk}). Appendix~\ref{app:details} summarizes three Lean-verified counterexamples showing that stage-one zero-fixing, global balance, and the weighted-Hamming state metric are each needed in Lemma~\ref{lem:ff}.
+
+\subsection{Pseudometric state transducers}
+
+\begin{definition}
+Let $(Q_t, \Phi_t)$ be pseudometric spaces with $\N$-valued distances. A state transducer consists of an initializer $\iota: \{0,1\}^{L_0} \to Q_0 \times \{0,1\}^{R_0}$, steps $\sigma_t: Q_{t-1} \times \{0,1\}^{L_t} \to Q_t \times \{0,1\}^{R_t}$ for $t = 1,\dots,m$, and a cap $\gamma: Q_m \times \{0,1\}^{L_c} \to \{0,1\}^{R_c}$ satisfying
+\begin{align}
+\Phi_0(q,q') + \dH(y,y') &\le d_{\alpha_0}(x,x'), \nonumber\\
+\Phi_t(q_t,q'_t) + \dH(y_t,y'_t) &\le \Phi_{t-1}(q_{t-1},q'_{t-1}) + d_{\alpha_t}(u_t,u'_t), \label{eq:cells}\\
+\dH(\gamma(q_m,z),\gamma(q'_m,z')) &\le \Phi_m(q_m,q'_m) + d_{\alpha_c}(z,z'). \nonumber
+\end{align}
+\end{definition}
+
+\begin{theorem}
+\label{thm:transducer}
+The flattened map $F(x,u_1,\dots,u_m,z) = (y_0, y_1,\dots,y_m, \gamma(q_m,z))$ satisfies $\dH(F(w),F(w')) \le d_\alpha(w,w')$ for the concatenated weights $\alpha$. Consequently, if $F(x^{(p)}) = y^{(p)}$ for every party, then $\sum_j S(Y_j) \le \sum_i \alpha_i S(X_i)$ holds for min-cut entropies of every graph with non-negative edge weights in any ordered weight monoid, including $\N$, $\Q_{\ge 0}$ and $\mathbb{R}_{\ge 0}$.
+\end{theorem}
+
+\begin{proof}
+Adding the inequalities~\eqref{eq:cells} telescopes $\Phi_0,\dots,\Phi_{m-1}$, and the cap absorbs $\Phi_m$. In Lean this is proved for dependent state spaces $Q:\N\to\mathrm{Type}$ and step widths depending on $t$, over any linearly ordered commutative monoid with cancellative order and non-negative edge weights.
+\end{proof}
+
+Because the transducer never defines intermediate state regions, Lemma~\ref{lem:ff} does not apply when $(Q_t,\Phi_t)$ does not embed in $\ell_1$.
+
+\section{The \texorpdfstring{$\Kt$}{K(2,3)} transducer and the facet family \texorpdfstring{$\F_{6+k}$}{F(6+k)}}
+\label{sec:family}
+
+\subsection{Definition and tripartite form}
+Fix $k \in \N$, $N = 6+k$, $a = \lceil k/2\rceil$, $b = \lfloor k/2 \rfloor$. The ladder parties $a_s = 7 + 2(s-1)$ ($1 \le s \le a$) and $b_t = 8 + 2(t-1)$ ($1 \le t \le b$) interleave as $7 < 8 < 9 < \cdots$. Set
+\begin{equation}
+A = \{2, a_1,\dots,a_a\},\quad B = \{3, b_1,\dots,b_b\},\quad Z_t = \{4,5,a_{t+1},\dots,a_a\},\quad P_t = \{3, b_1,\dots,b_t\},
+\end{equation}
+so that $Z_0 = \{4,5\} \cup \{a_s\}$, $P_0 = \{3\}$ and $P_b = B$. The inequality $\F_{6+k}$ reads $\mathrm{LHS}_k \ge \mathrm{RHS}_k$ with
+\begin{align}
+\mathrm{LHS}_k ={}& 2S(14B)+S(16B)+3S(145)+2S(146)+S(46A)+S(46B)+S(56B)+2S(156A) \nonumber\\
+&+S(45A)+ S(Z_0 6) + (3-[k\ \mathrm{odd}])\,S(45B) \nonumber\\
+&+ \textstyle\sum_{s=0}^{a-1} S(Z_s P_s) + \sum_{t=0}^{b-1} S(Z_{t+1} P_t 6), \label{eq:lhs}\\
+\mathrm{RHS}_k ={}& S(A)+2S(14)+S(15)+2S(16)+2S(4B)+S(5B)+S(6B)+S(46)+S(56A) \nonumber\\
+&+2S(145B)+ S(146B)+2S(1456A) + \begin{cases} 3S(45) & k = 0 \\ 2S(45) + S(Z_0) & k \ge 1\end{cases} \nonumber\\
+&+ \textstyle\sum_{t=0}^{b-1} S(Z_{t+1}P_t) + \sum_{t=0}^{a-1} S(Z_t P_t 6) + [k\ \mathrm{even}]\, S(456B). \label{eq:rhs}
+\end{align}
+It has $11+k$ distinct left-hand terms of total weight $m_L = 18 + 2b$ and right-hand weight $m_R = 21 + 2b$. For $N = 6$ and $N = 7$:
+\begin{align*}
+\F_6:\ & 2S(134)+S(136)+3S(145)+2S(146)+S(245)+S(246)+3S(345)+S(346)+S(356) \\
+& \quad +S(456)+2S(1256) \\
+& \ge S(2)+2S(14)+S(15)+2S(16)+2S(34)+S(35)+S(36)+3S(45)+S(46)+S(256) \\
+& \quad +2S(1345)+S(1346)+S(3456)+2S(12456),\\[4pt]
+\F_7:\ & 2S(134)+S(136)+3S(145)+2S(146)+2S(345)+S(346)+S(356)+S(2457)+S(2467) \\
+& \quad +S(3457)+S(4567)+2S(12567) \\
+& \ge 2S(14)+S(15)+2S(16)+S(27)+2S(34)+S(35)+S(36)+2S(45)+S(46)+S(457) \\
+& \quad +2S(1345)+S(1346)+S(2567)+S(34567)+2S(124567).
+\end{align*}
+These match the coefficient vectors in \texttt{data/family\_coefficients.json} and the ground instances checked in Lean for $k = 0,\dots,3$.
+
+\begin{theorem}[Tripartite form at purifier $O$]
+\label{thm:tf}
+Let $Z'_t = \{4, a_{t+1},\dots,a_a\}$. For every $k \in \N$,
+\begin{align}
+\F_{6+k} ={}& 2\,\T(1:B:5\,|\,4) + \T(1:B:4\,|\,6) + \T(15:6A:4) + \T(16:5A:4) + \T(A:5:6) \nonumber\\
+& + \T(3:Z'_0:6\,|\,5) + \sum_{t=1}^{b} \T(Z'_t : 6 : b_t \,|\, 5P_{t-1}). \label{eq:tf}
+\end{align}
+This is a non-negative integer combination of $7 + \lfloor k/2 \rfloor$ conditional tripartite informations, three of them unconditioned.
+\end{theorem}
+
+\begin{proof}
+Expand with~\eqref{eq:T}. In the first five groups (six terms), $S(4)$, $S(6)$, $S(5A)$ and $S(6A)$ cancel in pairs, leaving the non-ladder terms of~\eqref{eq:lhs}--\eqref{eq:rhs} together with $S(56) - S(5)$. Write $\T_0 = \T(3:Z'_0:6|5)$ and $\T_t = \T(Z'_t:6:b_t|5P_{t-1})$. Then $\T_0 = S(Z_0P_0) + S(5P_06) + S(Z_06) + S(5) - S(5P_0) - S(Z_0) - S(56) - S(Z_0P_06)$. For $t \ge 1$, since $5Z'_t = Z_t$ and $P_{t-1} b_t = P_t$,
+\[
+\T_t = S(Z_t P_{t-1} 6) + S(Z_t P_t) + S(5P_t6) + S(5P_{t-1}) - S(Z_tP_t6) - S(Z_tP_{t-1}) - S(5P_{t-1}6) - S(5P_t).
+\]
+The pairs $\pm S(5P_t)$ and $\pm S(5P_t6)$ telescope across $t = 0,\dots,b$, contributing $S(5) - S(56)$ (cancelling the remainder above), $S(5B6) - S(5B)$, and the ladder sums of~\eqref{eq:lhs}--\eqref{eq:rhs}. For $k$ even, $Z_b = \{4,5\}$ and the last ladder term contributes $S(45B) - S(456B)$, raising the coefficient of $S(45B)$ to $3$ and producing $S(456B)$ on the right. For $k$ odd, $a_a \in Z_b$ and neither happens. Since $S(\emptyset) = 0$, an unconditioned term contributes three positive and four negative entropies while a conditioned one contributes four of each, so every TF at purifier $O$ has $m_R - m_L = 3$ unconditioned terms. The released script \texttt{scripts/check\_data.py} checks~\eqref{eq:tf} in exact integer arithmetic for $k = 0,\dots,8$.
+\end{proof}
+
+The term count in~\eqref{eq:tf} grows linearly in $N$, whereas the toric and $\mathbb{RP}^2$ decompositions in~\cite{Hubeny:2026vlk} grow quadratically in $N$. Section~\ref{sec:tfu} reports computations at the other purifiers.
+
+\subsection{The \texorpdfstring{$\Kt$}{K(2,3)} cells}
+The state space is $(\{0,\dots,4\},\Phi)$, with states named $Z=0$, $A=1$, $B=2$, $C=3$ and $O=4$. The initializer reads three bits $(x_{ZA},x_{ZB},x_{ZC})$ and writes one bit:
+\begin{center}\small
+\begin{tabular}{@{}lcccccccc@{}}
+\toprule
+$x$ & 000 & 001 & 010 & 011 & 100 & 101 & 110 & 111 \\
+\midrule
+$(q,y)$ & $(O,0)$ & $(C,0)$ & $(B,0)$ & $(Z,0)$ & $(A,0)$ & $(Z,0)$ & $(Z,0)$ & $(Z,1)$ \\
+\bottomrule
+\end{tabular}
+\end{center}
+The step cell reads two bits $u$ and writes two bits $y$, with entries $(q',y)$:
+\begin{center}\small
+\begin{tabular}{@{}lcccc@{}}
+\toprule
+$q \backslash u$ & 00 & 01 & 10 & 11 \\
+\midrule
+$Z$ & $(A,01)$ & $(Z,01)$ & $(Z,01)$ & $(Z,11)$ \\
+$A$ & $(A,00)$ & $(A,01)$ & $(Z,00)$ & $(Z,01)$ \\
+$B$ & $(O,01)$ & $(B,01)$ & $(B,01)$ & $(B,11)$ \\
+$C$ & $(O,01)$ & $(C,01)$ & $(B,01)$ & $(Z,01)$ \\
+$O$ & $(O,00)$ & $(O,01)$ & $(B,00)$ & $(B,01)$ \\
+\bottomrule
+\end{tabular}
+\end{center}
+Both tables satisfy~\eqref{eq:cells} on all pairs ($64$ pairs for the initializer and $400$ for the step cell), checked in Lean and by \texttt{scripts/check\_data.py}. A single step can move $a_t$ (from $Z$ to $A$ on $00$), $b_t$ (from $O$ to $B$ on $10$), or both simultaneously: $\F_{6+k}$ packs pairs $(a_t, b_t)$ into $\lceil k/2 \rceil$ steps, whereas the $\gamma_{F_7}$ example below runs one added party per step. The remaining parties read a state-dependent fixed word ($Z$: $11$, $A$: $00$, $B$: $11$, $C$: $01$, $O$: $00$) and stay in their state. Because $c_{\mathrm{in}} = c_{\mathrm{out}} = 2$ with unit weights, every step preserves $m_R - m_L$ (Proposition~\ref{prop:width}).
+
+\subsection{A worked example: the cap \texorpdfstring{$\gamma_{F_7}$}{gamma F7}}
+\label{sec:worked}
+The smallest cap we found has two unit inputs, five outputs and $20$ entries, giving $8 + 20 + 20 = 48$ entries in total. At $N = 5$ the roles are $Z = \{2,5\}$, $A = \{1\}$, $B = \{3\}$, $C = \{4\}$ and purifier $6$. The cap inputs are $x_0 = 124$ and $x_1 = 135$, and the outputs are $y = (1, 24, 35, 1235, 1245)$. Table~\ref{tab:cap} gives the cap; each output bit is a threshold function $y_i = [\,w_i \cdot x \ge \theta_i(q)\,]$. Contraction on all $400$ pairs and the threshold formulas are verified by \texttt{scripts/check\_data.py}.
+
+\begin{table}[t]
+\centering\small
+\begin{tabular}{@{}lcccc@{\qquad}lcc@{}}
+\toprule
+$q \backslash x$ & 00 & 01 & 10 & 11 & bit & $w_i$ & $(\theta_i(Z),\theta_i(A),\theta_i(B),\theta_i(C),\theta_i(O))$ \\
+\midrule
+$Z$ & 00011 & 00111 & 01011 & 00011 & $y_0 = S(1)$ & $(1,1)$ & $(3,2,3,3,3)$ \\
+$A$ & 00010 & 00011 & 00011 & 10011 & $y_1 = S(24)$ & $(2,-1)$ & $(2,3,3,1,3)$ \\
+$B$ & 00010 & 00110 & 00011 & 00111 & $y_2 = S(35)$ & $(-1,2)$ & $(2,3,1,3,3)$ \\
+$C$ & 00001 & 00011 & 01001 & 01011 & $y_3 = S(1235)$ & $(0,1)$ & $(0,0,0,1,1)$ \\
+$O$ & 00000 & 00010 & 00001 & 00011 & $y_4 = S(1245)$ & $(2,1)$ & $(0,1,2,0,2)$ \\
+\bottomrule
+\end{tabular}
+\caption{The cap $\gamma_{F_7}$ (left; entries are $y_0 \cdots y_4$) and its threshold description (right).}
+\label{tab:cap}
+\end{table}
+
+\paragraph{Generated inequalities.} For $k = 0$ the party words are:
+\begin{center}\small
+\begin{tabular}{@{}lcccccc@{}}
+\toprule
+party & 1 ($A$) & 2 ($Z$) & 3 ($B$) & 4 ($C$) & 5 ($Z$) & 6 ($O$) \\
+\midrule
+initializer input / state / output & 100/$A$/0 & 111/$Z$/1 & 010/$B$/0 & 001/$C$/0 & 111/$Z$/1 & 000/$O$/0 \\
+cap input / output & 11/10011 & 10/01011 & 01/00110 & 10/01001 & 01/00111 & 00/00000 \\
+\bottomrule
+\end{tabular}
+\end{center}
+Collecting the regions gives
+\begin{multline}
+S(124)+S(125)+S(135)+S(235)+S(245) \\
+\ge S(1)+S(24)+S(25)+S(35)+S(1235)+S(1245),
+\end{multline}
+which is $I_5$~\cite{Bao:2015bfa} ($F_7$ in~\cite{HernandezCuenca:2019wgh}) after relabelling. For $k = 1$, party $6 = a_1$ starts in $Z$, moves $Z \to A$ in one step, and reads the cap like party $1$. Cancelling the shared step region $\{2,3,5\}$ gives
+\begin{multline}
+S(1246)+S(1256)+S(1356)+S(2345)+S(2356)+S(2456) \\
+\ge S(16)+S(24)+S(35)+S(256)+S(12356)+S(12456)+S(23456),
+\end{multline}
+which is the six-party facet $G_2$ in Appendix~\ref{app:base}. For $k = 2$, party $7 = b_1$ enters as $O$ and moves $O \to B$ in the second step:
+\begin{multline}
+S(1246)+S(1256)+S(2345)+S(2356)+S(2357)+S(2456)+S(13567) \\
+\ge S(16)+S(24)+S(235)+S(256)+S(357)+S(12456)+S(23456)+S(123567).
+\end{multline}
+An unreleased rank computation gives facet rank $126/126$ over $\Q$. As checked by \texttt{scripts/check\_data.py}, this $N = 7$ inequality is not equivalent to $I_7$ under any of the $40{,}320$ elements of $S_8$: its stabilizer has order $2$, while that of $I_7$ has order $14$.
+
+\paragraph{Symmetry breaking.} At $x = 11$, $\gamma_{F_7}$ maps $Z$ and $O$ to $00011$, and $A$, $B$, $C$ to $10011$, $00111$, $01011$, forming a star $K_{1,3}$ in $\{0,1\}^5$ (the $\ell_1$ image of $\Kt$ obtained by collapsing $\{Z,O\}$). An unreleased Z3 enumeration finds $8$ valid caps for these boundary conditions, with $17$ of the $20$ entries forced. The boundary data are invariant under $x_0 \leftrightarrow x_1$, $B \leftrightarrow C$, $y_1 \leftrightarrow y_2$, $y_3 \leftrightarrow y_4$, but none of the $8$ caps is: at $x = 00$, $Z \mapsto 00011$ and $O \mapsto 00000$ lie at distance $2$, $B$ and $C$ occupy the two midpoints $00010$ and $00001$ exchanged by the symmetry, and $A$ must lie within distance $1$ of both $Z$ and $O$, so $A$ collides with $B$ or $C$.
+
+\subsection{The cap of \texorpdfstring{$\F_{6+k}$}{F(6+k)}}
+For $\F_{6+k}$ the base roles are $Z = \{4,5\}$, $A = \{2\}$, $B = \{3\}$, $C = \{6\}$, while party $1$ enters in state $O$ with the purifier and is separated from it by the cap. The initializer reads $Z_0 2$, $Z_0 3$, $Z_0 6$ and writes $Z_0$. The cap reads nine regions $134$, $136$, $145$, $146$, $246$, $345$, $346$, $356$, $1256$ (lifted by $A$ and $B$) with weights $\alpha = (2,1,3,2,1,2,1,1,2)$ and writes $20$ unit outputs; its $5 \times 2^9 = 2{,}560$-entry table is verified in Lean. Across all $2{,}560$ entries, for each of the six right-hand terms of multiplicity two ($14$, $16$, $34$, $45$, $1345$, $12456$), one copy's bit is never smaller than the other's; further structural counts from an unreleased analysis of the cap table are listed in Appendix~\ref{app:details}.
+
+\subsection{Facetness for all \texorpdfstring{$k$}{k}}
+
+\begin{theorem}
+\label{thm:allk}
+For every $k \in \N$, $\F_{6+k}$ is superbalanced, holds for min-cut entropies of every graph with non-negative rational weights (with multi-vertex boundary regions), and is a facet of $\HEC_{6+k}$ whose integer coefficient vector is primitive.
+\end{theorem}
+
+\begin{proof}[Proof outline]
+Validity follows from Theorem~\ref{thm:transducer} applied to the $\Kt$ cells and the $\F_6$ cap, together with the Lean proof that the party schedules match~\eqref{eq:lhs}--\eqref{eq:rhs} for all $k$. Superbalance and primitivity follow directly from the closed form, which has net coefficients $+1$ and $-1$. To show that $\F_{6+k} = 0$ defines a facet, we prove in Lean that the entropy vectors of saturating positive-weight single-hub stars span the hyperplane $\F_{6+k} = 0$ in the $2^{6+k}-1$ entropy coordinates: any integer functional vanishing on them is a unique integer multiple of $\F_{6+k}$. Call a single-hub star graph on $2p$ parties with arm weights $(2p-3, 1, \dots, 1)$ a weighted star. At $N = 6$, $62$ positive-weight stars saturate $\F_6$ and span a hyperplane: $21$ Bell pairs $K_2$, $15$ four-arm unit stars $K_4$, $15$ stars with arm weights $(2,1,1,1,1)$, and $11$ stars with arm weights $(3,1,1,1,1,1)$. For general $k$, all even subsets of size $2p \ge 6$ are saturated by explicit weighted stars with arm weights $(2p-3, 1, \dots, 1)$, and five-arm stars with weights $(2,1,1,1,1)$ reduce every four-arm star involving ladder parties to the $N = 6$ base.
+\end{proof}
+
+\begin{remark}
+\label{rem:allk}
+Two consequences of facetness are also proved explicitly in Lean for every $k \in \N$: the unit four-arm star $K_4$ on parties $\{1,2,3,4\}$ gives $\F_{6+k} = 6 > 0$, and if $m\,\F_{6+k} = Q_1 + Q_2$ with $m > 0$ and $Q_1, Q_2$ valid on all positive-weight graphs, then $Q_i = \lambda_i \F_{6+k}$ with $\lambda_i \in \N$.
+\end{remark}
+
+For $N = 6$, \texttt{scripts/check\_data.py} verifies directly that the $62$ bundled stars saturate $\F_6$ and have rational rank $62$; unreleased rational-rank scripts also gave ranks $126$, $254$, and $510$ for $N = 7, 8, 9$ (all implied by Theorem~\ref{thm:allk}).
+
+The six-party paper~\cite{Hernandez-Cuenca:2023iqh} listed $1{,}877$ facet orbits, and the accompanying GitHub dataset~\cite{HECCatalogue:2026} (\texttt{data/n=6/facets.json}, commit \texttt{f6be3d8b2a6ed41af9d66a43af1b817d29b90824}, accessed 14 December 2026) contains $88{,}161$ rows. A rational Farkas certificate $y \in \Q^{63}$ is shipped in \texttt{data/F6\_farkas\_certificate.json}. Running \texttt{scripts/check\_farkas.py} against that pinned file confirms in exact rational arithmetic that $\F_6$ is absent under all $5{,}040$ permutations of $S_7$, that $\langle \F_6, y \rangle = -249550109222533 / 2^{54} < 0$, and that $\langle \pi \cdot F, y \rangle \ge 20795842435005 / 2^{54} > 0$ for every $S_7$ image of all $88{,}161$ rows. Hence $\F_6$ is not a non-negative combination of the facets in~\cite{HECCatalogue:2026}. By contrast, the base facets $G_1$--$G_4$ ($N = 6$, Appendix~\ref{app:base}) and $F_4$, $F_7$ ($N = 5$)~\cite{HernandezCuenca:2019wgh} used in Section~\ref{sec:generality} are known facets that the transducers lift to higher $N$.
+
+\section{Holographic structure}
+\label{sec:structure}
+
+\subsection{\texorpdfstring{$K$}{K}-basis coefficients}
+Following~\cite{He:2019ttu,Czech:2024rco}, for an even subset $M \subseteq [N+1]$ with $|M| = 2p$ let $K(M)_X = \psi_p(|X \cap M|)$, where $\psi_p(x) = \min(x, 2p - x)$. These star vectors form a basis, and $\F_{6+k} = \sum_M \kappa^{(k)}_M K^*_M$ with $\kappa^{(k)}_M = \langle \F_{6+k}, K(M)\rangle \in \Z$. Superbalance is the statement $\kappa_M = 0$ for $|M| = 2$.
+
+\begin{proposition}
+\label{prop:kappa}
+Let $\Delta_p$ be the pairing of the $k$-independent $24$-term functional $\F_6 - S(456) + S(45)$ with $K(M)$, evaluated on block multiplicities: each term $c\,S(X)$ contributes $c\,\psi_p\big(\sum_{r \in X} m_r\big)$, where $m_r = [r \in M]$ for $r \in \{1,4,5,6\}$, $m_2 = |M \cap A|$ and $m_3 = |M \cap B|$. With $\ell = |M \cap \{a_s\}|$,
+\begin{equation}
+\begin{split}
+\kappa^{(k)}_M ={}& \Delta_p + \psi_p(m_4+m_5+m_6+\ell) - \psi_p(m_4+m_5+\ell) \\
+&+ 2m_6\, \#\big\{a_t \in M : m_4 + m_5 + |M \cap P_b \cap [1,a_t)| + |M \cap \{a_s : a_s > a_t\}| = p-1\big\}.
+\end{split}
+\label{eq:kappa}
+\end{equation}
+\end{proposition}
+
+The formula follows by pairing~\eqref{eq:lhs}--\eqref{eq:rhs} with $K(M)$ term by term: the middle bracket pairs $S(Z_0 6) - S(Z_0)$, and the last term collects the ladder sums. The script \texttt{scripts/check\_data.py} checks~\eqref{eq:kappa} against direct evaluation on all $4{,}026$ even subsets for $k = 0,\dots,5$ ($N = 6,\dots,11$) and verifies the histograms in Table~\ref{tab:kspec}.
+
+Table~\ref{tab:kspec} lists the four- and six-party spectra. The four-party values lie in $\{0,2,4,6\}$, with maximum $\kappa_{\{1,2,3,4\}} = 6$, whereas the toric and $\mathbb{RP}^2$ families take only $\{0,2\}$ on $K(4)$~\cite{Czech:2024rco}. The six-party sector of $\F_{6+k}$ takes values up to $12$.
+
+\begin{table}[t]
+\centering\small
+\begin{tabular}{@{}cccll@{}}
+\toprule
+$N$ & $2^N - 1$ & saturating $K(4)$ & $K(4)$ spectrum $\{\kappa:\#\}$ & $K(6)$ spectrum (non-zero) \\
+\midrule
+6 & 63 & 15/35 & $\{0{:}15,\ 2{:}13,\ 4{:}6,\ 6{:}1\}$ & $\{4{:}1,6{:}2,8{:}1,12{:}2\}$ \\
+7 & 127 & 37/70 & $\{0{:}37,\ 2{:}23,\ 4{:}8,\ 6{:}2\}$ & $\{2{:}8,4{:}7,6{:}4,8{:}3,10{:}1,12{:}2\}$ \\
+8 & 255 & 76/126 & $\{0{:}76,\ 2{:}32,\ 4{:}14,\ 6{:}4\}$ & $\{2{:}20,4{:}19,6{:}15,8{:}6,10{:}1,12{:}5\}$ \\
+9 & 511 & 139/210 & $\{0{:}139,\ 2{:}48,\ 4{:}17,\ 6{:}6\}$ & $\{2{:}58,4{:}44,6{:}26,8{:}10,10{:}3,12{:}5\}$ \\
+\bottomrule
+\end{tabular}
+\caption{$K$-basis spectra of $\F_{6+k}$ (checked by \texttt{scripts/check\_data.py}). All $\binom{N+1}{2}$ two-party coefficients vanish.}
+\label{tab:kspec}
+\end{table}
+
+\subsection{Ultraviolet finiteness and bulk depth}
+For adjacent boundary regions, the area-law divergence of an entropy inequality is proportional to its pairing with the two-party star vectors~\cite{He:2020xuo}. Superbalance (Theorem~\ref{thm:allk}) cancels every area-law divergence across all $\binom{N+1}{2}$ interfaces for all $k$, unlike the non-superbalanced $N = 7$ facets of~\cite{Ju:2026lyu}.
+
+Czech and Shuai interpret holographic inequalities as comparisons between regions at different bulk depths~\cite{Czech:2026tgj}. An unreleased script checked their inclusion criterion for $\F_6,\dots,\F_9$ at every choice of purifier ($7$, $8$, $9$, and $10$ choices): in each balanced rewriting, every left-hand region is contained in some right-hand region, and both sides cover the same parties. Contraction maps also constrain entanglement wedges $E(\cdot)$ at saturation: if an output bit equals the conjunction of some input bits on all words compatible with wedge nesting, saturation forces the output wedge to equal the intersection of those input wedges~\cite{Czech:2026tgj}. Because the initializer writes $1$ only on $111$, for every $k \ge 1$ we obtain
+\begin{equation}
+\F_{6+k} = 0 \ \Longrightarrow\ E(Z_0) = E(Z_0 2) \cap E(Z_0 3) \cap E(Z_0 6).
+\end{equation}
+At $k = 0$, an unreleased check of the cap gives the further equalities $E(1345) = E(134) \cup E(145) \cup E(345)$, $E(12456) = E(145)\cup E(146)\cup E(246)\cup E(1256)$, $E(14) = E(134)\cap E(145)\cap E(146)$, $E(46) = E(146)\cap E(246)\cap E(346)\cap E(456)$, and $E(45) = E(145)\cap E(245)\cap E(345)$ at saturation.
+
+\subsection{Tripartite forms across purifiers}
+\label{sec:tfu}
+Tripartite form was introduced in~\cite{Hernandez-Cuenca:2023iqh}; Hubeny and Liu~\cite{Hubeny:2026vlk} conjectured that every superbalanced inequality admits a non-negative integer TF at any choice of purifier. Since $\T(X_1X_2:Y:Z|W) = \T(X_1:Y:Z|W) + \T(X_2:Y:Z|X_1W)$, a non-negative integer TF exists if and only if a singleton tripartite form (STF) with non-negative integer coefficients exists. Table~\ref{tab:tf} summarizes the integer-program results. Explicit decompositions at every purifier for $\F_6$, $\F_7$, and $G_1$, and at purifier $O$ for the $\Kf$ $N = 7$ member, are shipped in \texttt{data/tripartite\_forms.json} and checked with zero residual in integer arithmetic by \texttt{scripts/check\_data.py}. The remaining entries in Table~\ref{tab:tf} ($\F_8$ and $\F_9$ STF counts, non-default purifiers for $\Kf$ at $N = 7$, and default-purifier STF counts for $\Kf$ at $N = 8, 9$) come from unreleased integer-program runs. For $\F_8$ and $\F_9$, Theorem~\ref{thm:tf} gives an upper bound of $8$ general TF terms at $O$.
+
+\begin{table}[t]
+\centering\small
+\begin{tabular}{@{}lcccc@{}}
+\toprule
+inequality & $N$ & purifiers with TF/STF & min.\ TF terms at $O$ & STF terms at $O$ \\
+\midrule
+$\F_6$ & 6 & 7/7 & 7 & 13 \\
+$\F_7$ & 7 & 8/8 & 7 & 19 \\
+$\F_8$ & 8 & 9/9$^\dagger$ & $\le 8$ (Theorem~\ref{thm:tf}) & 23$^\dagger$ \\
+$\F_9$ & 9 & 10/10$^\dagger$ & $\le 8$ (Theorem~\ref{thm:tf}) & 30$^\dagger$ \\
+$G_1$ & 6 & 7/7 & 5 & 11 \\
+$\Kf$ ladder, $N=7$ & 7 & 8/8$^\dagger$ & 6 & -- \\
+$\Kf$ ladder, $N=8$ & 8 & default only$^\dagger$ & -- & 32$^\dagger$ \\
+$\Kf$ 2- / 3-ladder, $N=9$ & 9 & default only$^\dagger$ & -- & 48$^\dagger$ / 46$^\dagger$ \\
+\bottomrule
+\end{tabular}
+\caption{Integer tripartite forms. Entries without $\dagger$ are shipped in \texttt{data/tripartite\_forms.json} and checked by \texttt{scripts/check\_data.py}; entries marked $\dagger$ come from unreleased integer-program runs. The two $\Kf$ ladder families coincide for $N \le 8$.}
+\label{tab:tf}
+\end{table}
+
+\section{Generality across non-\texorpdfstring{$\ell_1$}{l1} metrics}
+\label{sec:generality}
+
+\subsection{Graph metric census}
+An unreleased script classified all $21$ connected graphs on five vertices and all $112$ on six vertices by membership of the graph metric in $\CUT_n$ and by tight-triangle rank in $\MET_n$. For $n = 5$, three graphs lie outside $\CUT_5$, and $\Kt$ is the only extreme ray of $\MET_5$. For $n = 6$, $34$ graphs lie outside $\CUT_6$; five are bipartite, and three are extreme rays of $\MET_6$: $\Kf$, $K_{3,3}$, and $K_{3,3}-e$. For each metric we ran unreleased SAT searches for initializers, step cells, and caps at bounded widths.
+
+\subsection{Constraints on state metrics and steps}
+
+\begin{proposition}[odd triangles]
+\label{prop:parity}
+In a superbalanced transducer with integer weights, saturation of the two-party star vectors forces $\Phi(q_p,q_{p'}) = d_\alpha(x_p,x_{p'}) - \dH(y_p,y_{p'})$ on occupied states. Every triangle of a weighted Hamming metric has even perimeter, so $\Phi$ restricted to occupied states has no odd-perimeter triangle. This excludes all non-bipartite graph metrics at scale one.
+\end{proposition}
+
+Doubling a non-bipartite metric removes odd triangles, but every state change then costs at least $2$, so unit-weight inputs cannot move the state. Unreleased SAT checks found no valid initializer at any tested input/output width for $2d_{K_5-e}$, $2d_{\Kt+e}$, $2d_{K_6-K_3}$, and $2d_{W_5}$, with conflicts already forced by three boundary states. For $K_{3,3}$, unreleased SAT checks found no tight unit-weight initializer with $(L,R) \in \{(3,0),(3,1),(4,1),(4,2),\allowbreak(5,1),(5,2),(5,3)\}$.
+
+\begin{proposition}[change in $m_R - m_L$]
+\label{prop:width}
+A step with output width $c_{\mathrm{out}}$ and input weights $\alpha_j$ changes $m_R - m_L$ by $c_{\mathrm{out}} - \sum_j \alpha_j$.
+\end{proposition}
+
+Steps with $c_{\mathrm{out}} = \sum_j \alpha_j$ preserve $m_R - m_L$, such as the $2\to 2$ step on $\Kt$ and the $2\to 2$ and $3\to 3$ steps on $\Kf$. The $2\to 3$ steps on $K_{3,3}-e$ increase $m_R - m_L$ by one per step; in an unreleased example we checked, this yielded a codimension-two face of rank $125/126$ containing an MMI summand.
+
+\begin{lemma}[removing wires that appear on both sides]
+\label{lem:fp}
+Let $F(x,z) = (F_{\mathrm{net}}(x,z), G(x,z))$ satisfy $\dH(F(x,z),F(x',z')) \le d_\alpha(x,x') + \dH(z,z')$. If every $x$ has a fixed point $G(x,z^*(x)) = z^*(x)$, then $f(x) = F_{\mathrm{net}}(x,z^*(x))$ satisfies $\dH(f(x),f(x')) \le d_\alpha(x,x')$.
+\end{lemma}
+
+\begin{proof}
+With $z^* = z^*(x)$ and $z'^* = z^*(x')$, $\dH(f(x),f(x')) + \dH(z^*,z'^*) = \dH(F(x,z^*),F(x',z'^*)) \le d_\alpha(x,x') + \dH(z^*,z'^*)$, and $\dH(z^*,z'^*)$ cancels.
+\end{proof}
+
+Lemma~\ref{lem:fp} removes wires that appear on both sides when a partial final step cancels terms.
+
+\subsection{Two \texorpdfstring{$\Kf$}{K(2,4)} ladder families}
+Let $\Kf$ have bipartition $\{0,5\}\sqcup\{1,2,3,4\}$, with roles $Z$ (state $0$), $A, B, C, D$ (states $1$--$4$), and purifier (state $5$). The initializer realizes $S(ZA) + S(ZB) + S(ZC) + S(ZD) - 2S(Z)$, generalizing to $\sum_{i=1}^r S(ZA_i) - (r-2)S(Z)$ on $K_{2,r}$. A $3\to 3$ step advances three ladders per step using all six states, and a $2\to 2$ step merges $C$ and $D$. Both use a $384$-entry cap for the six-party facet $G_1$ (Appendix~\ref{app:base}). All-pairs contraction of the initializer, both step cells, and the $G_1$ cap, together with the generated $N = 6$--$9$ inequalities, their superbalance, and their $K(4)$ spectra, are verified in \texttt{data/k24\_families.json} by \texttt{scripts/check\_data.py}.
+
+At the input $111111$ the cap maps the six states to a star $K_{1,4}$. The boundary data are invariant under $1\leftrightarrow 2$ and under $3\leftrightarrow 4$; an unreleased Z3 check showed that no valid cap preserves either symmetry, with or without exchanging the two output bits assigned to each doubled right-hand term. The two families agree for $N \le 8$ and give two $S_{10}$-inequivalent facets at $N = 9$ with distinct $K(4)$ spectra (Table~\ref{tab:fam}). All members have $m_R - m_L = 3$ and $K(4)$ values in $\{0,2,4\}$, differing from $\F_{6+k}$.
+
+\begin{table}[t]
+\centering\footnotesize
+\setlength{\tabcolsep}{3.5pt}
+\begin{tabular}{@{}llcccl@{}}
+\toprule
+family & $N$ & $(L,m_L;R,m_R)$ & facet rank$^\dagger$ & contraction edges$^\dagger$ & $K(4)$ spectrum \\
+\midrule
+$\Kf$, 2- and 3-ladder & 6 & $(10,11;12,14)$ & 62/62 & 5,120 & $\{0{:}16,2{:}16,4{:}3\}$ \\
+ & 7 & $(11,12;13,15)$ & 126/126 & 11,264 & $\{0{:}39,2{:}25,4{:}6\}$ \\
+ & 8 & $(12,13;14,16)$ & 254/254 & 24,576 & $\{0{:}73,2{:}44,4{:}9\}$ \\
+$\Kf$, 3-ladder & 9 & $(13,14;15,17)$ & 510/510 & 53,248 & $\{0{:}126,2{:}72,4{:}12\}$ \\
+$\Kf$, 2-ladder & 9 & $(13,14;15,17)$ & 510/510 & 53,248 & $\{0{:}137,2{:}58,4{:}15\}$ \\
+\midrule
+$\Kt + G_3$$^\dagger$ & 6, 7, 8 & $(7{+}k,7{+}k;9{+}k,9{+}k)$ & 62, 126, 254 & 448, 1,024, 2,304 & $\{0{:}22,2{:}12,4{:}1\}$ ($N{=}6$) \\
+$\Kt + F_4$$^\dagger$ & 5, 6, 7 & $(7{+}k,7{+}k;9{+}k,9{+}k)$ & 30, 62, 126 & 448, 1,024, 2,304 & $\{0{:}8,2{:}6,4{:}1\}$ ($N{=}5$) \\
+$\Kt + F_7$ & 5, 6, 7 & $(5{+}k,5{+}k;6{+}k,6{+}k)$ & 30, 62, 126 & 80, 192, 448 & $\{0{:}10,2{:}5\}$ ($N{=}5$) \\
+\bottomrule
+\end{tabular}
+\caption{Finite-$N$ members of the $\Kf$ and multi-cap $\Kt$ families. Transducer cells and generated vectors for $\Kf$ ($N = 6$--$9$) and $\Kt + F_7$ ($N = 5$--$7$) are released and checked by \texttt{scripts/check\_data.py}. Items marked $\dagger$ (all rational ranks, flattened hypercube edge counts, all-purifier majorization checks, and the cap tables and vectors for $\Kt + G_3$ and $\Kt + F_4$) come from unreleased computations. The $N = 6$ members of $\Kt + F_4$ and $\Kt + F_7$ are $G_4$ and $G_2$ (Appendix~\ref{app:base}).}
+\label{tab:fam}
+\end{table}
+
+\subsection{Multi-cap \texorpdfstring{$\Kt$}{K(2,3)} lifts}
+The $\Kt$ step cell of Section~\ref{sec:family} also pairs with caps derived from the known facets $G_3$ ($N = 6$, Appendix~\ref{app:base}) and $F_4$, $F_7 \simeq I_5$ ($N = 5$)~\cite{HernandezCuenca:2019wgh}, yielding three superbalanced families (Table~\ref{tab:fam}). The $\Kt + F_7$ family is released and checked in Section~\ref{sec:worked}; the cap tables, contraction maps, ranks, and majorization checks for $\Kt + G_3$ and $\Kt + F_4$ come from unreleased computations. Whether these chains remain facets for all $k$ is open.
+
+\section{Formal verification and open questions}
+\label{sec:lean}
+
+\subsection{What the Lean statements say}
+Table~\ref{tab:spec} maps the Lean objects in the main statements to standard definitions~\cite{Bao:2015bfa,He:2019ttu}. Min-cut entropy is defined by exhaustive search over all $2^V$ cuts homologous to the region, so it makes no appeal to max-flow duality and applies directly to multi-vertex boundary regions and any ordered weight monoid with non-negative edge weights.
+
+\begin{table}[t]
+\centering\small
+\begin{tabular}{@{}p{0.34\textwidth}p{0.60\textwidth}@{}}
+\toprule
+Lean object & meaning \\
+\midrule
+\lean{OrderedWeightMonoid} & linearly ordered commutative additive monoid with cancellative order; theorems assume non-negative edge weights (e.g. non-negative elements of $\N$, $\Z$, $\Q$, $\mathbb{R}$) \\
+\lean{ValidBdyRegion} & every party, including the purifier, owns at least one boundary vertex \\
+\lean{minCutEntropy} & $S_G(X) = \min$ weight of a cut homologous to $X$, by exhaustive search over $2^V$ cuts \\
+\lean{closedFormLHS}, \lean{closedFormRHS} & the two sides~\eqref{eq:lhs}, \eqref{eq:rhs} of $\F_{6+k}$ as weighted region lists for symbolic $k$ \\
+\lean{family\_is\_facet} & Theorem~\ref{thm:allk} and Remark~\ref{rem:allk} for all $k \in \N$ \\
+\lean{transducer\_soundness} & Theorem~\ref{thm:transducer}: contraction $\Rightarrow$ min-cut inequality for non-negative weights in any \lean{OrderedWeightMonoid} \\
+\lean{family\_no\_l1\_split} & Corollary~\ref{cor:ffF} \\
+\lean{phiK23\_not\_weighted\_hamming} & $d_{\Kt}$ admits no scaled weighted-Hamming embedding \\
+\bottomrule
+\end{tabular}
+\caption{Lean objects and their mathematical meaning.}
+\label{tab:spec}
+\end{table}
+
+\paragraph{Reproducibility.} The Lean project has eleven modules in the namespace \lean{HECFacets} using toolchain \texttt{leanprover/lean4:v4.36.0} with no Mathlib or external dependencies. From a clean checkout, \texttt{cd lean \&\& lake clean \&\& lake build} completes $26$ jobs with no errors or warnings, and \texttt{cd lean \&\& lake env lean AxiomCheck.lean} prints only \lean{propext}, \lean{Classical.choice}, and \lean{Quot.sound}. The Python script \texttt{scripts/check\_data.py} uses only the standard library and re-checks the released data in exact integer and rational arithmetic. Given the external catalogue file \texttt{data/n=6/facets.json} at commit \texttt{f6be3d8b2a6ed41af9d66a43af1b817d29b90824}~\cite{HECCatalogue:2026}, \texttt{scripts/check\_farkas.py} confirms that $\F_6$ is absent and checks the Farkas pairing across all $5{,}040$ permutations of all $88{,}161$ rows. Unreleased items are listed in Table~\ref{tab:status}.
+
+\subsection{Open questions}
+\begin{enumerate}
+\item Facetness beyond $\Kt$ with the $\F_6$ cap: determine whether the two $\Kf$ ladder families and the multi-cap $\Kt$ families remain facets for all $k$. The weighted-star reduction of Theorem~\ref{thm:allk} suggests an approach, though the bookkeeping differs for three interleaved ladders.
+\item Tripartite forms at arbitrary purifiers: determine whether $\F_{6+k}$ admits a closed-form TF at every choice of purifier extending Theorem~\ref{thm:tf}, and whether balanced-step transducer structure implies the TF conjecture of~\cite{Hubeny:2026vlk}.
+\item Classification of finite non-$\ell_1$ state metrics: determine which finite non-$\ell_1$ metrics admit superbalanced initializers, balanced steps, and caps, including whether $K_{3,3}$ admits large-width initializers, and whether an analogue exists in the covariant (HRT) setting~\cite{Hubeny:2007xt}.
+\end{enumerate}
+
+\paragraph{Use of AI tools.} AI assistants (Claude and Gemini, orchestrated via Google Antigravity) were used for computational search, Lean~4 formalization, code refactoring, and manuscript drafting. The author conceived the project, directed the research and audit checks, verified the formal theorem statements and check outputs, and takes full responsibility for the manuscript. All Lean results are checked by the Lean~4.36.0 kernel using only the standard axioms listed above, and all released finite data are re-checked in exact arithmetic by \texttt{scripts/check\_data.py} and \texttt{scripts/check\_farkas.py}.
+
+\paragraph{Data availability.} The Lean project, data files, and Python scripts are available at \url{https://github.com/KDayawansa/hec-facet-family}.
+
+\appendix
+
+\section{Six-party base facets \texorpdfstring{$G_1$--$G_4$}{G1-G4}}
+\label{app:base}
+
+The four six-party facets referenced in Sections~\ref{sec:family}--\ref{sec:generality} are listed below with their $0$-based row indices in \texttt{data/n=6/facets.json} at commit \texttt{f6be3d8b2a6ed41af9d66a43af1b817d29b90824} of~\cite{HECCatalogue:2026} (accessed 14 December 2026). Their $63$-coordinate vectors are also stored in \texttt{data/F6\_farkas\_certificate.json}.
+
+\begin{itemize}
+\item $G_1$ (row $12{,}397$; base facet of the $\Kf$ ladder families):
+\begin{multline*}
+S(34)+2S(125)+S(156)+S(256)+S(356)+S(456)+S(1236)+S(1246)+S(1346)+S(2346) \\
+\ge S(1)+S(2)+S(3)+S(4)+S(15)+S(25)+2S(56)+S(126)+2S(346) \\
++S(12346)+S(12356)+S(12456).
+\end{multline*}
+\item $G_2$ (row $88{,}142$; $N = 6$ member of the $\Kt + F_7$ family):
+\begin{multline*}
+S(1246)+S(1256)+S(1356)+S(2345)+S(2356)+S(2456) \\
+\ge S(16)+S(24)+S(35)+S(256)+S(12356)+S(12456)+S(23456).
+\end{multline*}
+\item $G_3$ (row $23{,}385$; base facet of the $\Kt + G_3$ family):
+\begin{multline*}
+S(23)+S(125)+S(146)+S(1345)+S(2345)+S(2456)+S(3456) \\
+\ge S(1)+S(2)+S(3)+S(25)+S(46)+S(345)+S(1456)+S(12345)+S(23456).
+\end{multline*}
+\item $G_4$ (row $24{,}316$; $N = 6$ member of the $\Kt + F_4$ family):
+\begin{multline*}
+S(14)+S(236)+S(1245)+S(1256)+S(1356)+S(2356)+S(2456)+S(3456) \\
+\ge S(1)+S(2)+S(4)+S(36)+S(145)+S(256)+S(356)+S(12356)+S(12456)+S(23456).
+\end{multline*}
+\end{itemize}
+
+\section{Counterexamples and cap structure}
+\label{app:details}
+
+\paragraph{Counterexamples to dropping hypotheses of Lemma~\ref{lem:ff} (proved in Lean).}
+\begin{enumerate}
+\item Without stage-one zero-fixing: inverting a single state bit in stage one and inverting it back in stage two gives a zero-fixing, balanced composite whose first stage has party slacks $\Delta_1 = \pm 1$.
+\item Without global balance: a two-bit AND gate in stage one followed by the identity in stage two satisfies zero-fixing and contraction, with $\Delta_{\mathrm{tot}}(1) = \Delta_1(1) = 1$.
+\item Without a weighted-Hamming state metric: replacing the $\ell_1$ interface by $(\{0,\dots,4\}, d_{\Kt})$ yields the zero-fixing, superbalanced transducer for $\F_{6+k}$, which does not split into simpler valid inequalities.
+\end{enumerate}
+
+\paragraph{Structure of the $\F_6$ cap table (unreleased analysis).}
+In the $2{,}560$-entry cap table of Section~\ref{sec:family}: (i) for each of the six doubled right-hand terms ($14$, $16$, $34$, $45$, $1345$, $12456$), one copy's bit is never smaller than the other's on all $2{,}560$ entries; (ii) for each input $x$, the five states differ in at most three output bits, and on $34$ inputs their five images form a star $K_{1,3}$; (iii) entanglement-wedge nesting with the initializer regions restricts $k = 0$ to $1{,}280$ of the $2{,}560$ entries; (iv) four output bits ($S(2)$, the lower $S(16)$ bit, the lower $S(34)$ bit, and the upper $S(12456)$ bit) are integer threshold functions, eight output bits together take $41$ state-grouped clauses, and the remaining twelve bits take $377$ clauses ($418$ in total).
+
+\bibliographystyle{unsrtnat}
+\bibliography{references}
+
+\end{document}
